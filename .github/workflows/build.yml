@@ -16,6 +16,15 @@ jobs:
           echo "Archivo encontrado: $SCRIPT"
           test -n "$SCRIPT"
           python3 "$SCRIPT"
+          printf '%s\n' \
+            '-keep class com.aura.music.** { *; }' \
+            '-keep class org.schabi.newpipe.** { *; }' \
+            '-keep class org.mozilla.** { *; }' \
+            '-keep class com.grack.nanojson.** { *; }' \
+            '-keep class org.jsoup.** { *; }' \
+            '-keep class com.google.protobuf.** { *; }' \
+            '-dontwarn **' \
+            '-ignorewarnings' > app/proguard-rules.pro
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
