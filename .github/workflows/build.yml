@@ -10,8 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generar estructura Android completa
-        run: python3 crear.py
+      - name: Buscar y ejecutar crear.py
+        run: |
+          SCRIPT=$(find . -maxdepth 4 -name "crear.py*" | head -n 1)
+          echo "Archivo encontrado: $SCRIPT"
+          test -n "$SCRIPT"
+          python3 "$SCRIPT"
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -19,6 +23,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      - name: Aceptar licencias Android SDK
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
       - name: Compilar APK Release Optimizado
         run: gradle assembleRelease --no-daemon
       - name: Subir APK listo
